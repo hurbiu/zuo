@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>响应式四分区布局</title>
+
+    <style>
+      /* 基础样式重置 */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f9fafb;
+        color: #1f2937;
+        line-height: 1.6;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+      }
+
+      h1 {
+        font-size: clamp(1.8rem, 4vw, 2.5rem);
+        font-weight: 700;
+        text-align: center;
+        color: #1f2937;
+        margin-bottom: 2.5rem;
+      }
+      /* 转盘 */
+      .turntable {
+        position: relative;
+        /* border: 1px solid black; */
+        width: 35%;
+        aspect-ratio: 1 / 1;
+        margin: 0 auto 20px;
+        background-size: cover;
+        font-size: clamp(1.8rem, 4vw, 2.5rem);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #fff;
+      }
+      .turntable img {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        z-index: -1;
+        transition: 3s ease-out;
+      }
+      .turntable-button {
+        margin: 0 auto 20px;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        border: none;
+        color: rgb(255, 255, 255);
+        font-weight: 500;
+        cursor: pointer;
+        transition: transform 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background-color: #f59e0b;
+      }
+      /* 网格布局 */
+      .grid-container {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .grid-container {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      /* 分区样式 */
+      .section-card {
+        background-color: white;
+        border-radius: 0.75rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: all 0.3s ease;
+      }
+
+      .section-card:hover {
+        box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      /* 文字区域 (5/6高度) */
+      .text-area {
+        padding: 1.5rem;
+        height: calc(100% - 60px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+      }
+
+      .section-content {
+        color: #4b5563;
+        display: flex;
+      }
+
+      /* 按钮区域 (1/6高度) */
+      .button-area {
+        height: 60px;
+        padding: 0 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .section-button {
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        border: none;
+        color: white;
+        font-weight: 500;
+        cursor: pointer;
+        transition: transform 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        /*  */
+      }
+
+      .section-button:hover {
+        transform: scale(1.05);
+      }
+
+      /* 分区特定样式 */
+      .section-1 .section-title {
+        color: #3b82f6;
+      }
+
+      .section-1 .button-area {
+        background-color: rgba(59, 130, 246, 0.05);
+      }
+
+      .section-1 .section-button {
+        background-color: #3b82f6;
+      }
+
+      .section-2 .section-title {
+        color: #10b981;
+      }
+
+      .section-2 .button-area {
+        background-color: rgba(16, 185, 129, 0.05);
+      }
+
+      .section-2 .section-button {
+        background-color: #10b981;
+      }
+
+      .section-3 .section-title {
+        color: #f59e0b;
+      }
+
+      .section-3 .button-area {
+        background-color: rgba(245, 158, 11, 0.05);
+      }
+
+      .section-3 .section-button {
+        background-color: #f59e0b;
+      }
+
+      .section-4 .section-title {
+        color: #1f2937;
+      }
+
+      .section-4 .button-area {
+        background-color: rgba(31, 41, 55, 0.05);
+      }
+
+      .section-4 .section-button {
+        background-color: #1f2937;
+      }
+
+      .footer-text {
+        margin-top: 2.5rem;
+        text-align: center;
+        color: #6b7280;
+        font-size: 0.875rem;
+      }
+      /*  */
+      .life-wrap {
+        display: flex;
+        width: 100%;
+      }
+      .life {
+        --n: 6;
+        --gap: calc((100% - 20px * var(--n)) / var(--n) / 2);
+        background-color: red;
+        width: 20px;
+        height: 20px;
+        border-radius: 10px;
+        margin: 10px var(--gap);
+        box-shadow: 0 0 15px red;
+        filter: blur(2px);
+      }
+      .close {
+        background-color: #00ff33 !important;
+        box-shadow: 0 0 15px #00ff33;
+      }
+
+      /* .life::before {
+        content: '';
+        position: absolute;
+        inset: 5px;
+        z-index: -1;
+        background-color: red;
+      } */
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>四分区响应式布局</h1>
+      <!-- 转盘 -->
+      <div class="turntable"><img src="turntable.png" alt="" />^</div>
+      <button class="turntable-button">操作</button>
+      <!-- 桌面端田字格布局 -->
+      <div class="grid-container">
+        <!-- 分区1 -->
+        <div class="section-card section-1">
+          <!-- 文字区域 (5/6高度) -->
+          <div class="text-area">
+            <h2 class="section-title">军哥</h2>
+            <div class="section-content">
+              <div class="life"></div>
+              <div class="life"></div>
+              <div class="life"></div>
+              <div class="life"></div>
+              <div class="life"></div>
+              <div class="life"></div>
+            </div>
+          </div>
+          <!-- 按钮区域 (1/6高度) -->
+          <div class="button-area">
+            <button class="section-button" data-id="1">操作一</button>
+          </div>
+        </div>
+
+        <!-- 分区2 -->
+        <div class="section-card section-2">
+          <div class="text-area">
+            <h2 class="section-title">宇哥</h2>
+            <div class="section-content">
+              <div class="life"></div>
+              <div class="life"></div>
+              <div class="life"></div>
+              <div class="life"></div>
+              <div class="life"></div>
+              <div class="life"></div>
+            </div>
+          </div>
+          <div class="button-area">
+            <button class="section-button" data-id="2">操作二</button>
+          </div>
+        </div>
+
+        <!-- 分区3 -->
+        <div class="section-card section-3">
+          <div class="text-area">
+            <h2 class="section-title">使劲哥</h2>
+            <div class="section-content">
+              <div class="life"></div>
+              <div class="life"></div>
+              <div class="life"></div>
+              <div class="life"></div>
+              <div class="life"></div>
+              <div class="life"></div>
+            </div>
+          </div>
+          <div class="button-area">
+            <button class="section-button" data-id="3">操作三</button>
+          </div>
+        </div>
+
+        <!-- 分区4 -->
+        <div class="section-card section-4">
+          <div class="text-area">
+            <h2 class="section-title">胜哥</h2>
+            <div class="section-content">
+              <div class="life"></div>
+              <div class="life"></div>
+              <div class="life"></div>
+              <div class="life"></div>
+              <div class="life"></div>
+              <div class="life"></div>
+            </div>
+          </div>
+          <div class="button-area">
+            <button class="section-button" data-id="4">操作四</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-text">
+        <p>调整浏览器窗口大小查看响应式效果 - PC端田字分布，移动端垂直分布</p>
+      </div>
+    </div>
+
+    <script>
+      //转盘按钮
+      const circleNum = 10;
+      let ac = 360 * circleNum;
+      const turn = document.querySelector('.turntable img');
+      const turnButton = document.querySelector('.turntable-button');
+      function playTurn() {
+        const random = parseInt(Math.random() * 361);
+
+        turn.style.transform = `rotate(${ac + random}deg)`;
+        ac += 360 * circleNum;
+      }
+      turnButton.addEventListener('click', playTurn);
+      //
+      // 为按钮添加交互效果
+      //
+      const life = [
+        [1, 1, 1, 1, 1, 0],
+        [1, 1, 1, 1, 1, 0],
+        [1, 1, 1, 1, 1, 0],
+        [1, 1, 1, 1, 1, 0],
+      ];
+
+      const pre = new Audio('pre.mp3');
+      const boom = new Audio('boom.mp3');
+      const chai = new Audio('chai.mp3');
+      //
+
+      //
+
+      const buttons = document.querySelectorAll('section-button');
+      const lifes = [
+        [document.querySelectorAll('.section-1 .life')],
+        [document.querySelectorAll('.section-2 .life')],
+        [document.querySelectorAll('.section-3 .life')],
+        [document.querySelectorAll('.section-4 .life')],
+      ];
+      let tag = [1, 1, 1, 1];
+      //
+
+      document.querySelectorAll('.section-button').forEach((button) => {
+        button.addEventListener('click', function () {
+          //   const sectionTitle = this.closest('.section-card')
+          //     .querySelector('.section-title')
+          //     .textContent.trim();
+          //   alert(`您点击了${sectionTitle}的按钮`);
+
+          //
+
+          //红绿灯闪烁
+          a = this;
+          let i = 0;
+          let n = setInterval(function () {
+            lifes[a.dataset.id - 1][0][
+              life[a.dataset.id - 1].length
+            ].classList.toggle('close');
+            i++;
+            console.log(life[a.dataset.id - 1].length);
+            if (i > 100) {
+              clearInterval(n);
+            }
+          }, 100);
+
+          //
+
+          //随机删除
+          const random = parseInt(
+            Math.random() * life[this.dataset.id - 1].length
+          );
+          //   console.log(life[this.dataset.id - 1][random]);
+
+          life[this.dataset.id - 1].splice(random, 1); //删除
+          console.log(life[this.dataset.id - 1].length);
+
+          if (life[this.dataset.id - 1][random]) {
+            //存活
+            pre.play();
+            function chaiPlay() {
+              chai.play();
+              pre.removeEventListener('ended', chaiPlay);
+            }
+            pre.addEventListener('ended', chaiPlay);
+            console.log('live');
+
+            //
+          } else {
+            //爆炸
+            pre.play();
+            function boomPlay() {
+              boom.play();
+              let p = 0;
+              for (let j = 0; j < lifes[a.dataset.id - 1][0].length; j++) {
+                let m = setInterval(function () {
+                  // console.log(lifes[a.dataset.id - 1][0][j]);
+                  p++;
+                  if (p > 400) {
+                    //闪烁四秒
+                    clearInterval(m);
+                    document.querySelector(
+                      `.section-${a.dataset.id} .section-content`
+                    ).style.opacity = '0';
+                  }
+                  lifes[a.dataset.id - 1][0][j].classList.toggle('close');
+                }, 100);
+              }
+
+              pre.removeEventListener('ended', boomPlay);
+            }
+            pre.addEventListener('ended', boomPlay);
+
+            console.log('die');
+
+            //
+
+            //重置生命数组
+            // life[this.dataset.id - 1] = [1, 1, 1, 1, 1, 0];
+          }
+          //音频播放
+          //   pre.play();
+          //   pre.addEventListener('ended', function () {
+          //     boom.play();
+          //   });
+          //
+        });
+      });
+    </script>
+  </body>
+</html>
